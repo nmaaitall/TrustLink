@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Results - TrustLink</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt"></i> TrustLink
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history">History</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <h2 class="text-center mb-4">
+                    <i class="fas fa-clipboard-check"></i> Scan Results
+                </h2>
+
+                <!-- Results Card -->
+                <div class="card shadow-lg">
+                    <div class="card-body p-5">
+                        <!-- Display URL -->
+                        <div class="mb-4 text-center">
+                            <h5>Scanned URL:</h5>
+                            <p class="text-break">
+                                <code>{{ url }}</code>
+                            </p>
+                        </div>
+
+                        <hr>
+
+                        <!-- Display Result -->
+                        <div class="text-center">
+                            {% if result.status == 'safe' %}
+                                <div class="result-safe">
+                                    <i class="fas fa-check-circle fa-5x text-success mb-3"></i>
+                                    <h3 class="text-success">{{ result.message }}</h3>
+                                    <p class="text-muted">This URL is safe to visit</p>
+                                </div>
+                            {% else %}
+                                <div class="result-unsafe">
+                                    <i class="fas fa-exclamation-triangle fa-5x text-danger mb-3"></i>
+                                    <h3 class="text-danger">{{ result.message }}</h3>
+                                    <p class="text-muted">Do not visit this URL! It may be dangerous</p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Risk Score -->
+                        {% if result.risk_score is defined %}
+                        <hr class="my-4">
+                        <div class="risk-score-section">
+                            <h5 class="text-center mb-3">
+                                <i class="fas fa-chart-bar"></i> AI Risk Assessment
+                            </h5>
+
+                            <!-- Progress Bar -->
+                            <div class="progress mb-3" style="height: 35px;">
+                                {% if result.risk_score < 20 %}
+                                    <div class="progress-bar bg-success" role="progressbar"
+                                         style="width: {{ result.risk_score }}%"
+                                         aria-valuenow="{{ result.risk_score }}" aria-valuemin="0" aria-valuemax="100">
+                                        <strong>{{ result.risk_score|round(1) }}/100</strong>
+                                    </div>
+                                {% elif result.risk_score < 40 %}
+                                    <div class="progress-bar bg-info" role="progressbar"
+                                         style="width: {{ result.risk_score }}%"
+                                         aria-valuenow="{{ result.risk_score }}" aria-valuemin="0" aria-valuemax="100">
+                                        <strong>{{ result.risk_score|round(1) }}/100</strong>
+                                    </div>
+                                {% elif result.risk_score < 60 %}
+                                    <div class="progress-bar bg-warning" role="progressbar"
+                                         style="width: {{ result.risk_score }}%"
+                                         aria-valuenow="{{ result.risk_score }}" aria-valuemin="0" aria-valuemax="100">
+                                        <strong>{{ result.risk_score|round(1) }}/100</strong>
+                                    </div>
+                                {% elif result.risk_score < 80 %}
+                                    <div class="progress-bar" role="progressbar"
+                                         style="width: {{ result.risk_score }}%; background-color: #fd7e14 !important;"
+                                         aria-valuenow="{{ result.risk_score }}" aria-valuemin="0" aria-valuemax="100">
+                                        <strong>{{ result.risk_score|round(1) }}/100</strong>
+                                    </div>
+                                {% else %}
+                                    <div class="progress-bar bg-danger" role="progressbar"
+                                         style="width: {{ result.risk_score }}%"
+                                         aria-valuenow="{{ result.risk_score }}" aria-valuemin="0" aria-valuemax="100">
+                                        <strong>{{ result.risk_score|round(1) }}/100</strong>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Assessment Details -->
+                            <div class="row mt-3">
+                                <div class="col-md-4 text-center mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6>Risk Level</h6>
+                                            <h4 class="text-{{ result.risk_color }}">
+                                                {{ result.risk_level }}
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-center mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6>Ensemble AI Confidence</h6>
+                                            <h4 class="text-primary">
+                                                {{ (result.ml_confidence * 100)|round(1) }}%
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-center mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6>Google Status</h6>
+                                            <h4 class="text-{% if result.google_status == 'safe' %}success{% else %}danger{% endif %}">
+                                                {% if result.google_status == 'safe' %}
+                                                    <i class="fas fa-check"></i> Safe
+                                                {% elif result.google_status == 'unsafe' %}
+                                                    <i class="fas fa-times"></i> Unsafe
+                                                {% else %}
+                                                    <i class="fas fa-question"></i> Not Available
+                                                {% endif %}
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Note -->
+                            <div class="alert alert-info mt-3" role="alert">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Note:</strong>
+                                TrustLink uses an Ensemble model combining Random Forest + Deep Learning for the most accurate results.
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Ensemble Details -->
+                        {% if result.rf_confidence is defined and result.dl_confidence is defined %}
+                        <hr class="my-4">
+                        <div class="ensemble-details">
+                            <h5 class="text-center mb-3">
+                                <i class="fas fa-project-diagram"></i> Ensemble Model Details
+                            </h5>
+
+                            <div class="alert alert-{% if result.models_agree %}success{% else %}warning{% endif %} text-center" role="alert">
+                                <strong>
+                                    {% if result.models_agree %}
+                                        <i class="fas fa-check-circle"></i> Both models agree on the result
+                                    {% else %}
+                                        <i class="fas fa-exclamation-triangle"></i> Models have different opinions
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h6><i class="fas fa-tree"></i> Random Forest</h6>
+                                            <div class="progress mt-2" style="height: 25px;">
+                                                <div class="progress-bar bg-primary" role="progressbar"
+                                                     style="width: {{ (result.rf_confidence * 100)|round(1) }}%">
+                                                    {{ (result.rf_confidence * 100)|round(1) }}%
+                                                </div>
+                                            </div>
+                                            <small class="text-muted mt-1 d-block">Accuracy: 95.2%</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h6><i class="fas fa-brain"></i> Deep Learning</h6>
+                                            <div class="progress mt-2" style="height: 25px;">
+                                                <div class="progress-bar bg-info" role="progressbar"
+                                                     style="width: {{ (result.dl_confidence * 100)|round(1) }}%">
+                                                    {{ (result.dl_confidence * 100)|round(1) }}%
+                                                </div>
+                                            </div>
+                                            <small class="text-muted mt-1 d-block">Accuracy: 93.1%</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info mt-3" role="alert">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Ensemble Model:</strong>
+                                Combines the power of Random Forest (speed + accuracy) and Deep Learning (deep analysis) for the most accurate results.
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Content Analysis (NLP) -->
+                        {% if result.nlp_language and result.nlp_language != 'N/A' %}
+                        <hr class="my-4">
+                        <div class="nlp-analysis-section">
+                            <h5 class="text-center mb-3">
+                                <i class="fas fa-language"></i> Page Content Analysis
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h6><i class="fas fa-globe"></i> Detected Language</h6>
+                                            <h4 class="text-primary">{{ result.nlp_language }}</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h6><i class="fas fa-exclamation-circle"></i> Content Suspicion Score</h6>
+                                            <h4 class="text-{% if result.nlp_suspicion > 50 %}danger{% elif result.nlp_suspicion > 30 %}warning{% else %}success{% endif %}">
+                                                {{ result.nlp_suspicion }}/100
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if result.nlp_keywords and result.nlp_keywords|length > 0 %}
+                            <div class="alert alert-warning mt-3" role="alert">
+                                <h6><i class="fas fa-key"></i> Suspicious keywords detected:</h6>
+                                <ul class="mb-0">
+                                    {% for item in result.nlp_keywords %}
+                                    <li><strong>{{ item.keyword }}</strong> - appeared {{ item.count }} time(s)</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-success mt-3" role="alert">
+                                <i class="fas fa-check-circle"></i> No suspicious keywords detected in content
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <hr class="my-4">
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a href="/" class="btn btn-primary btn-lg">
+                                <i class="fas fa-redo"></i> Scan Another URL
+                            </a>
+                            <a href="/history" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-history"></i> View History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
